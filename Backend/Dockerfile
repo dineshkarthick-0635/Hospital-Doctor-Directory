@@ -1,20 +1,33 @@
 # ---------- Stage 1: build the jar ----------
-FROM maven:3.9-eclipse-temurin-21 AS build
-WORKDIR /app
+#FROM maven:3.9-eclipse-temurin-21 AS build
+#WORKDIR /app
 
 # Copy pom.xml first so dependencies are cached between builds
-COPY pom.xml .
-RUN mvn dependency:go-offline -B
+#COPY pom.xml .
+#RUN mvn dependency:go-offline -B
 
-COPY src ./src
-RUN mvn clean package -DskipTests -B
+#COPY src ./src
+#RUN mvn clean package -DskipTests -B
 
 # ---------- Stage 2: run the jar ----------
-FROM eclipse-temurin:21-jre
-WORKDIR /app
-COPY --from=build /app/target/todo.jar app.jar
+#FROM eclipse-temurin:21-jre
+#WORKDIR /app
+#COPY --from=build /app/target/todo.jar app.jar
 
-EXPOSE 8080
+#EXPOSE 8080
 
 # -Xmx350m keeps the JVM inside Render's small free instance
-ENTRYPOINT ["java", "-Xmx350m", "-jar", "app.jar"]
+#ENTRYPOINT ["java", "-Xmx350m", "-jar", "app.jar"]
+
+
+FROM maven:3.9-eclipse-temurin-25 AS build
+WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+RUN mvn -q -DskipTests package
+
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
